@@ -1,6 +1,7 @@
 // What the page does: the reader that opens documents in full, the two
 // sheets in the documents block, and the three live demos in "Samples of my
-// work". How the page moves is in motion.js.
+// work". How the page moves is in motion.js; the instruments in the other
+// chapters (the plan, the skills, the interview) are in chapters.js.
 //
 // Every demo runs real logic in the visitor's browser. Where a demo differs
 // from the real system (sample data, simulated traffic, a different hash),
@@ -119,11 +120,22 @@
     const AMOUNTS = [4.5, 6, 8, 12, 15, 20];
     const SHOWN = 7;
     const entries = [
-      { key: 'a1c4', amount: 8, kind: 'payment' },
-      { key: '9e02', amount: 14.5, kind: 'payment' },
+      { key: 'a1c4', amount: 8, kind: 'payment', at: new Date(Date.now() - 14 * 60000) },
+      { key: '9e02', amount: 14.5, kind: 'payment', at: new Date(Date.now() - 5 * 60000) },
     ];
     let rejected = null;   // the key of a payment that just arrived twice
     let fresh = false;     // whether the last entry was added a moment ago
+    let refused = false;   // whether someone just tried to edit entry 01
+    const two = (n) => String(n).padStart(2, '0');
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    // "03 Dec 20:14:05", in the visitor's own time. Narrow screens keep the time only.
+    function whenCell(row, at) {
+      const td = cell(row, '');
+      const day = document.createElement('span');
+      day.className = 'yr';
+      day.textContent = `${two(at.getDate())} ${MONTHS[at.getMonth()]} `;
+      td.append(day, `${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}`);
+    }
     const total = () => entries.reduce((sum, entry) => sum + entry.amount, 0);
 
     function draw() {
@@ -132,7 +144,7 @@
       if (first > 0) {
         const row = tbody.insertRow();
         const td = cell(row, `${first} earlier ${first === 1 ? 'entry' : 'entries'}, still on the ledger`);
-        td.colSpan = 3;
+        td.colSpan = 4;
       }
       entries.slice(first).forEach((entry, index) => {
         const number = first + index + 1;
@@ -140,8 +152,10 @@
         const row = tbody.insertRow();
         if (refund) row.classList.add('is-refund');
         if (fresh && number === entries.length) row.classList.add('is-new');
+        if (refused && number === 1) row.classList.add('is-refused');
         cell(row, String(number).padStart(2, '0'));
         cell(row, `${refund ? 'refund' : 'pay'} ${entry.key}`);
+        whenCell(row, entry.at);
         cell(row, `${refund ? '' : '+'}${money(entry.amount)}`, 'num');
       });
       if (rejected) {
@@ -153,17 +167,19 @@
         key.className = 'key';
         key.textContent = `pay ${rejected}`;
         td.append(key, ' duplicate, ignored');
+        cell(row, '');
         cell(row, '$0.00', 'num');
       }
       totalCell.textContent = money(total());
       fresh = false;
+      refused = false;
     }
 
     wire(dionBlock, {
       pay() {
         const key = randomHex(2);
         const amount = AMOUNTS[Math.floor(Math.random() * AMOUNTS.length)];
-        entries.push({ key, amount, kind: 'payment' });
+        entries.push({ key, amount, kind: 'payment', at: new Date() });
         rejected = null;
         fresh = true;
         note.textContent = `Payment ${key} for ${money(amount)} was accepted. The total is now ${money(total())}.`;
@@ -172,16 +188,21 @@
         const last = [...entries].reverse().find((entry) => entry.kind === 'payment');
         if (!last) { note.textContent = 'Send a payment first.'; return; }
         rejected = last.key;
-        note.textContent = `Payment ${last.key} arrived a second time. The ledger recognised its key and ignored it, so the total is still ${money(total())}.`;
+        note.textContent = `Payment ${last.key} arrived a second time. The ledger recognized its key and ignored it, so the total is still ${money(total())}.`;
       },
       refund() {
         const refunded = new Set(entries.filter((entry) => entry.kind === 'refund').map((entry) => entry.key));
         const last = [...entries].reverse().find((entry) => entry.kind === 'payment' && !refunded.has(entry.key));
         if (!last) { note.textContent = 'There is no payment left to refund.'; return; }
-        entries.push({ key: last.key, amount: -last.amount, kind: 'refund' });
+        entries.push({ key: last.key, amount: -last.amount, kind: 'refund', at: new Date() });
         rejected = null;
         fresh = true;
         note.textContent = `The refund for ${last.key} was added as a new entry of ${money(-last.amount)}. The original payment is still there, because nothing in the ledger is edited or erased.`;
+      },
+      edit() {
+        rejected = null;
+        refused = true;
+        note.textContent = `Refused. Entry 01 still says ${money(entries[0].amount)}, recorded when it was. The ledger has no edit and no delete: to undo a payment, it adds a refund as a new entry.`;
       },
     }, draw);
 
@@ -202,6 +223,39 @@
     let original = null;   // record 1's true contents while it is tampered with
     let fresh = false;
 
+    // The code students scan. It holds a random token, is replaced every few
+    // seconds, and is spent by the first scan.
+    const pass = chainBlock.querySelector('.pass');
+    const codeBox = chainBlock.querySelector('[data-pass-code]');
+    const tokenText = chainBlock.querySelector('[data-pass-token]');
+    const clock = chainBlock.querySelector('[data-pass-clock]');
+    const state = chainBlock.querySelector('[data-pass-state]');
+    const ROTATE = 9000;
+    let token = '';
+    let spent = false;
+    let rotating = 0;
+
+    function rotate() {
+      token = randomHex(8);
+      spent = false;
+      if (!pass || !window.KJ_QR) return;
+      const code = window.KJ_QR(`nust-attendance-demo/${token}`);
+      const quiet = 3;
+      const side = code.size + quiet * 2;
+      codeBox.innerHTML = `<svg viewBox="${-quiet} ${-quiet} ${side} ${side}" shape-rendering="crispEdges" aria-hidden="true"><path d="${code.path}" fill="currentColor"/></svg>`;
+      tokenText.textContent = token;
+      state.textContent = 'Fresh. It can be used once.';
+      pass.classList.remove('is-spent');
+      if (clock) {
+        clock.style.transition = 'none';
+        clock.style.transform = 'scaleX(1)';
+        void clock.offsetWidth;
+        clock.style.transition = `transform ${ROTATE}ms linear`;
+        clock.style.transform = 'scaleX(0)';
+      }
+    }
+    if (pass && !window.KJ_QR) pass.hidden = true;
+
     async function sha256(message) {
       const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(message));
       return toHex(new Uint8Array(digest));
@@ -221,11 +275,11 @@
       broken = result;
     }
 
-    async function add(when) {
+    async function add(when, usedToken) {
       const number = records.length + 1;
       const last = records[records.length - 1];
       const previous = last ? last.fingerprint : GENESIS;
-      const payload = `${number}|${randomHex(5)}|${when.toISOString()}`;
+      const payload = `${number}|${usedToken || randomHex(8)}|${when.toISOString()}`;
       const fingerprint = await sha256(previous + payload);
       records.push({ payload, previous, fingerprint });
       return fingerprint;
@@ -260,10 +314,16 @@
 
     wire(chainBlock, {
       async scan() {
-        const fingerprint = await add(new Date());
+        if (spent) {
+          note.textContent = `Refused. Token ${token.slice(0, 6)}… was already used for check-in ${records.length}. Wait for the next code.`;
+          return;
+        }
+        spent = true;
+        if (pass) { pass.classList.add('is-spent'); state.textContent = 'Used. Wait for the next code.'; }
+        const fingerprint = await add(new Date(), token);
         await verify();
         fresh = true;
-        note.textContent = `Check-in ${records.length} was recorded and chained to the one before it. Its fingerprint starts ${fingerprint.slice(0, 8)}.`;
+        note.textContent = `Check-in ${records.length} was recorded with token ${token.slice(0, 6)}… and chained to the one before it. Its fingerprint starts ${fingerprint.slice(0, 8)}. Scan again now and the same code is refused.`;
       },
       async tamper() {
         if (original !== null) { note.textContent = 'Record 1 has already been edited. Repair it to try again.'; return; }
@@ -288,6 +348,15 @@
       await verify();
       draw();
       chainBlock.hidden = false;
+      rotate();
+      // The code only rotates while the demo is on screen.
+      const run = (on) => {
+        window.clearInterval(rotating);
+        rotating = 0;
+        if (on) { rotate(); rotating = window.setInterval(rotate, ROTATE); }
+      };
+      if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => run(entry.isIntersecting)).observe(chainBlock);
+      else run(true);
     })().catch(() => {});
   }
 
@@ -305,6 +374,8 @@
     const clients = ['198.51.100.12', '198.51.100.47', '203.0.113.7', '192.0.2.88', '198.51.100.203']
       .map((ip) => ({ ip, hits: [], blocked: false, frozen: 0 }));
     const attacker = clients[2];
+    const you = { ip: 'You', hits: [], blocked: false, frozen: 0 };
+    clients.push(you);
     let attacking = false;
 
     clients.forEach((client) => {
@@ -320,6 +391,7 @@
       count.className = 'count';
       item.append(ip, track, count);
       list.append(item);
+      if (client === you) item.classList.add('is-you');
       client.item = item;
       client.fill = fill;
       client.count = count;
@@ -334,26 +406,40 @@
       });
     }
 
+    // The detection rule itself: too many requests inside the window.
+    function check(client) {
+      if (client.blocked || client.hits.length <= LIMIT) return;
+      client.blocked = true;
+      client.frozen = client.hits.length;
+      if (client === attacker) attacking = false;
+      note.textContent = client === you
+        ? `Flagged and blocked you after ${client.frozen} requests in 5 seconds. The other clients were not affected.`
+        : `Flagged and blocked ${client.ip} after ${client.frozen} requests in 5 seconds. The other clients were not affected.`;
+    }
+
     function tick() {
       const at = performance.now();
       for (const client of clients) {
         while (client.hits.length && at - client.hits[0] > WINDOW) client.hits.shift();
         if (client.blocked) continue;
-        let requests = Math.random() < 0.2 ? 1 : 0;
+        let requests = client !== you && Math.random() < 0.2 ? 1 : 0;
         if (attacking && client === attacker) requests = 1 + (Math.random() < 0.6 ? 1 : 0);
         for (let i = 0; i < requests; i++) client.hits.push(at);
-        // The detection rule itself: too many requests inside the window.
-        if (client.hits.length > LIMIT) {
-          client.blocked = true;
-          client.frozen = client.hits.length;
-          attacking = false;
-          note.textContent = `Flagged and blocked ${client.ip} after ${client.frozen} requests in 5 seconds. The other clients were not affected.`;
-        }
+        check(client);
       }
       draw();
     }
 
     wire(idsBlock, {
+      hit() {
+        if (you.blocked) { note.textContent = 'You are blocked. Reset the traffic to try again.'; return; }
+        const at = performance.now();
+        while (you.hits.length && at - you.hits[0] > WINDOW) you.hits.shift();
+        you.hits.push(at);
+        const count = you.hits.length;
+        note.textContent = `${count} of your requests in the last 5 seconds. The limit is ${LIMIT}.`;
+        check(you);
+      },
       attack() {
         if (attacker.blocked) { note.textContent = 'That client is already blocked. Reset the traffic to try again.'; return; }
         attacking = true;

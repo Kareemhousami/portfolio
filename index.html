@@ -12,8 +12,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="media/icon-32.png?v=6">
   <link rel="icon" type="image/png" sizes="192x192" href="media/icon-192.png?v=6">
   <link rel="apple-touch-icon" href="media/apple-touch-icon.png?v=6">
-  <link rel="stylesheet" href="styles.css?v=35">
-  <script>try{if(!sessionStorage.getItem('kj-seen')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('loading');sessionStorage.setItem('kj-seen','1')}}catch(e){}</script>
+  <link rel="stylesheet" href="styles.css?v=36">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('kj-seen')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('loading');sessionStorage.setItem('kj-seen','1')}}catch(e){}</script>
 </head>
 <body>
   <a class="skip" href="#index">Skip to the index</a>
@@ -82,6 +82,13 @@
       </header>
 
       <div class="container">
+        <!-- The whole page drawn to scale on one rule: a tick where each chapter begins,
+             a dot for where you are, and a ring for the item being pointed at. -->
+        <div class="reach" data-reach aria-hidden="true" hidden>
+          <p class="reach-cap"><span>Top of the page</span><span data-reach-says>The page, drawn to scale</span><span>End</span></p>
+          <div class="reach-rule"><i class="reach-here"></i><i class="reach-mark"></i></div>
+          <ol class="reach-names"></ol>
+        </div>
         <div class="index-cols">
           <div class="index-col">
             <h3 class="label">Who I am</h3>
@@ -138,9 +145,13 @@
           <div class="split-main">
             <p class="statement" data-fade>I'm Kareem Mohammad Jobeily, a computer science student at Beirut Arab University, ranked second in my class with a 3.97 GPA. I graduate in 2027.</p>
           </div>
-          <div class="split-side">
-            <p class="figure-big" aria-label="GPA 3.97 out of 4.00"><b>3.97</b><span>GPA out of 4.00.<br>Second in my class.<br>Graduating in 2027.</span></p>
-          </div>
+        </div>
+        <!-- The grade drawn to scale: a rule from 0 to 4.00 with the mark where it falls. -->
+        <div class="measure" data-measure data-value="3.97" data-max="4" style="--p:99.25">
+          <p class="measure-figure" aria-label="GPA 3.97 out of 4.00"><b data-measure-figure>3.97</b></p>
+          <div class="measure-rule" aria-hidden="true"><svg viewBox="0 0 400 10" preserveAspectRatio="none"><path d="M0 0V10M10 6V10M20 6V10M30 6V10M40 6V10M50 6V10M60 6V10M70 6V10M80 6V10M90 6V10M100 0V10M110 6V10M120 6V10M130 6V10M140 6V10M150 6V10M160 6V10M170 6V10M180 6V10M190 6V10M200 0V10M210 6V10M220 6V10M230 6V10M240 6V10M250 6V10M260 6V10M270 6V10M280 6V10M290 6V10M300 0V10M310 6V10M320 6V10M330 6V10M340 6V10M350 6V10M360 6V10M370 6V10M380 6V10M390 6V10M400 0V10" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+          <p class="measure-ends" aria-hidden="true"><span>0</span><span>1.00</span><span>2.00</span><span>3.00</span><span>4.00</span></p>
+          <p class="measure-note">Grade point average out of 4.00. Second in my class. Graduating in 2027.</p>
         </div>
         <div class="cols cols-2 about-cols">
           <div><p class="label">Dion, 2026 to now</p><p>I started Dion in 2026 and I'm still its only engineer, so I do the whole job: the cashier screens, the payment ledger, the database policies and the AWS deploys.</p></div>
@@ -154,7 +165,7 @@
     </section>
 
     <!-- ============ CV and cover letter: two sheets on a field of sky ============ -->
-    <section class="block block-sky desk" id="documents" aria-labelledby="documents-title">
+    <section class="block block-sky desk" data-ground="sky" id="documents" aria-labelledby="documents-title">
       <header class="container medium desk-head">
         <p class="label">Job-seeking documents</p>
         <h2 class="block-title" id="documents-title" data-words>The two documents I send with an application.</h2>
@@ -188,7 +199,7 @@
     </section>
 
     <!-- ============ Development plan ============ -->
-    <section class="block block-tint plan" id="plan" aria-labelledby="plan-title">
+    <section class="block block-tint plan" data-ground="tint" id="plan" aria-labelledby="plan-title">
       <header class="container medium chapter-head split">
         <div class="split-main">
           <p class="label">Handbook item 4a</p>
@@ -203,15 +214,57 @@
           <span class="stripe"></span>
           <div class="round-wrap"><button class="btn-round magnetic" type="button" data-open="doc-plan" data-strength="100" data-strength-text="50"><span class="btn-fill"></span><span class="mag-text">Read the full plan</span></button></div>
         </div>
-        <p class="goal-intro">Four short-term goals lead there. Each has three dated steps and the resources it needs.</p>
+        <p class="goal-intro">Four short-term goals lead there. Each has three dated steps, laid out here month by month. Choose a step to read it.</p>
+      </div>
+      <!-- The plan as a schedule: four goals, twelve steps, October 2026 to June 2027.
+           --a and --b are where a step starts and ends, counted in months from October. -->
+      <div class="container">
+        <div class="score" data-score data-start="2026-10" data-span="9">
+          <div class="score-chart">
+          <ol class="score-axis" aria-hidden="true"><li><b>O</b><span>ct</span> <small>2026</small></li><li><b>N</b><span>ov</span></li><li><b>D</b><span>ec</span></li><li><b>J</b><span>an</span> <small>2027</small></li><li><b>F</b><span>eb</span></li><li><b>M</b><span>ar</span></li><li><b>A</b><span>pr</span></li><li><b>M</b><span>ay</span></li><li><b>J</b><span>un</span></li></ol>
+          <ol class="score-lanes">
+            <li class="lane">
+              <div class="lane-head"><h3>Graduate with strong academic results</h3><p>Maintain a 4.0 GPA through my final year and graduate in 2027.</p></div>
+              <ol class="lane-steps">
+                <li><button class="step" type="button" data-kind="span" style="--a:0;--b:1" data-res="Course syllabi, calendar, grade tracker"><span class="step-when">October 2026</span><span class="step-track"><i></i></span><span class="step-what">Create a weekly study plan for every course and track grades and deadlines.</span></button></li>
+                <li><button class="step" type="button" data-kind="span" style="--a:0;--b:8" data-res="Class notes, classmates, instructors, office hours"><span class="step-when">Each week through spring 2027</span><span class="step-track"><i></i></span><span class="step-what">Study consistently, complete assignments early, and review difficult topics with classmates or instructors.</span></button></li>
+                <li><button class="step" type="button" data-kind="repeat" style="--a:0;--b:9" data-res="Feedback, grades, study plan"><span class="step-when">After each assessment</span><span class="step-track"><i></i></span><span class="step-what">Check my progress and adjust my study plan.</span></button></li>
+              </ol>
+            </li>
+            <li class="lane">
+              <div class="lane-head"><h3>Build a sustainable software startup</h3><p>Launch the startup and set up a reliable way of delivering software to its first customers.</p></div>
+              <ol class="lane-steps">
+                <li><button class="step" type="button" data-kind="span" style="--a:0;--b:1" data-res="Team, customer interviews, project board"><span class="step-when">October 2026</span><span class="step-track"><i></i></span><span class="step-what">Define the first service or product, target customers and launch checklist with my team.</span></button></li>
+                <li><button class="step" type="button" data-kind="span" style="--a:1;--b:3" data-res="Development tools, testers, hosting"><span class="step-when">Before launch</span><span class="step-track"><i></i></span><span class="step-what">Complete and test the initial offering, website and customer contact process.</span></button></li>
+                <li><button class="step" type="button" data-kind="open" style="--a:2;--b:9" data-res="Website, early customers, feedback notes"><span class="step-when">By December 2026, then ongoing</span><span class="step-track"><i></i></span><span class="step-what">Launch, collect feedback and improve the offering based on customer needs.</span></button></li>
+              </ol>
+            </li>
+            <li class="lane">
+              <div class="lane-head"><h3>Prepare for a master's degree</h3><p>Prepare and submit applications to programs that fit my interests in computer science and entrepreneurship.</p></div>
+              <ol class="lane-steps">
+                <li><button class="step" type="button" data-kind="by" style="--a:0;--b:2" data-res="University websites, faculty, admissions offices"><span class="step-when">By November 2026</span><span class="step-track"><i></i></span><span class="step-what">Research suitable programs, costs, funding, entry requirements and deadlines.</span></button></li>
+                <li><button class="step" type="button" data-kind="by" style="--a:2;--b:4" data-res="Academic records, instructors, CV"><span class="step-when">By January 2027</span><span class="step-track"><i></i></span><span class="step-what">Prepare my CV, statement of purpose, transcript and recommendation requests.</span></button></li>
+                <li><button class="step" type="button" data-kind="open" style="--a:3;--b:9" data-res="Application portals, required documents"><span class="step-when">2027 application cycle</span><span class="step-track"><i></i></span><span class="step-what">Submit applications by each program's deadline.</span></button></li>
+              </ol>
+            </li>
+            <li class="lane">
+              <div class="lane-head"><h3>Grow engineering and business skills</h3><p>Strengthen the software and business skills the company needs next.</p></div>
+              <ol class="lane-steps">
+                <li><button class="step" type="button" data-kind="by" style="--a:0;--b:5" data-res="Documentation, courses, development tools"><span class="step-when">By February 2027</span><span class="step-track"><i></i></span><span class="step-what">Choose one technical area relevant to the startup and build a small project using it.</span></button></li>
+                <li><button class="step" type="button" data-kind="by" style="--a:5;--b:7" data-res="Mentor feedback, founders, practical resources"><span class="step-when">By April 2027</span><span class="step-track"><i></i></span><span class="step-what">Learn the basics of pricing, project planning and customer communication, and apply them to the startup.</span></button></li>
+                <li><button class="step" type="button" data-kind="by" style="--a:7;--b:9" data-res="Customers, team, project and finance records"><span class="step-when">By June 2027</span><span class="step-track"><i></i></span><span class="step-what">Review customer feedback and business results to set goals for the year after graduation.</span></button></li>
+              </ol>
+            </li>
+          </ol>
+          </div>
+          <div class="score-detail" aria-hidden="true" hidden>
+            <p class="score-goal"><span class="label" data-detail-goal></span><b data-detail-when></b></p>
+            <p class="score-what" data-detail-what></p>
+            <p class="score-res"><span class="label">What it needs</span><span data-detail-res></span></p>
+          </div>
+        </div>
       </div>
       <div class="container medium">
-        <ol class="cols cols-4 numbered goal-cols">
-          <li><h3>Graduate with strong academic results</h3><p>Maintain a 4.0 GPA through my final year and graduate in 2027.</p></li>
-          <li><h3>Build a sustainable software startup</h3><p>Launch the startup and set up a reliable way of delivering software to its first customers.</p></li>
-          <li><h3>Prepare for a master's degree</h3><p>Prepare and submit applications to programs that fit my interests in computer science and entrepreneurship.</p></li>
-          <li><h3>Grow engineering and business skills</h3><p>Strengthen the software and business skills the company needs next.</p></li>
-        </ol>
         <p class="fine plan-fine">These are goals and milestones, not results I have already achieved.</p>
       </div>
     </section>
@@ -223,52 +276,100 @@
           <p class="label">Handbook item 4d</p>
           <h2 class="chapter-title" id="skills-title" data-words>Skills</h2>
         </div>
-        <div class="split-side" data-fade><p class="side-note">Each one with where I used it.</p></div>
+        <div class="split-side" data-fade><p class="side-note">Each one with where I used it. Choose a place to see only what I did there.</p></div>
       </header>
       <div class="container">
-        <div class="rows-head" aria-hidden="true"><span class="label">Skill</span><span class="label">How I applied it</span><span class="label">Used at</span></div>
-        <ol class="rows skill-rows">
-          <li>
-            <h3>React, Vite and progressive web apps</h3>
-            <p>I built Dion's cashier and owner screens as installable web apps designed for phones first. I also built the attendance platform's frontend at NUST and the reusable components of LebaneseArc.org.</p>
-            <ul class="used" aria-label="Used at"><li>Dion</li><li>NUST</li><li>LebaneseArc.org</li></ul>
-          </li>
-          <li>
-            <h3>Node.js, TypeScript and REST APIs</h3>
-            <p>I wrote the APIs behind Dion and the Fastify API of the attendance platform at NUST, plus a structured REST layer for LebaneseArc.org.</p>
-            <ul class="used" aria-label="Used at"><li>Dion</li><li>NUST</li><li>LebaneseArc.org</li></ul>
-          </li>
-          <li>
-            <h3>PostgreSQL and database design</h3>
-            <p>For Dion I designed tenant isolation, ledgers that are never edited, and payment commands that are safe to repeat, along with split payments, refunds and reporting. I used PostgreSQL 16 at NUST and also work with MySQL.</p>
-            <ul class="used" aria-label="Used at"><li>Dion</li><li>NUST</li></ul>
-          </li>
-          <li>
-            <h3>Applied security</h3>
-            <p>At Dion I use PostgreSQL row-level security and authorization that fails closed. At NUST I built one-time passwords, WebAuthn sign-in, role-based access, hybrid post-quantum TLS 1.3, ML-DSA-65 signatures and a SHA3-256 audit chain. I hold two cybersecurity certificates and compete in capture-the-flag contests.</p>
-            <ul class="used" aria-label="Used at"><li>Dion</li><li>NUST</li><li>Capture-the-flag contests</li></ul>
-          </li>
-          <li>
-            <h3>AWS, Docker and CI/CD</h3>
-            <p>I ship Dion's releases with Docker and AWS (EC2, RDS, S3, CloudFront, IAM and ACM), using CI/CD pipelines and database migrations.</p>
-            <ul class="used" aria-label="Used at"><li>Dion</li></ul>
-          </li>
-          <li>
-            <h3>Java and problem solving</h3>
-            <p>I built and tested a modular intrusion detector in Java on my own. I study data structures, algorithms and object-oriented programming in my degree, and I compete in ICPC. I also use Python and C++.</p>
-            <ul class="used" aria-label="Used at"><li>Intrusion detector</li><li>My degree</li><li>ICPC</li></ul>
-          </li>
-          <li>
-            <h3>Testing and verification</h3>
-            <p>I validated the NUST platform with 539 automated tests and 7,063 NIST test vectors, and tested my intrusion detector against simulated attacks.</p>
-            <ul class="used" aria-label="Used at"><li>NUST</li><li>Intrusion detector</li></ul>
-          </li>
-          <li>
-            <h3>Communication and leadership</h3>
-            <p>On client websites I work directly with business owners from first requirements to delivery. I led a three-person robotics team to a top-10 finish, and I lead membership for my university's ACM student chapter.</p>
-            <ul class="used" aria-label="Used at"><li>Client websites</li><li>Robotics team</li><li>ACM chapter</li></ul>
-          </li>
-        </ol>
+        <!-- A cross-reference: eight skills down, five places across. Choosing a place
+             shows only what I did there. Without the script it reads as a plain list. -->
+        <div class="xref" data-xref>
+          <div class="xref-head">
+            <span class="label">Skill</span><span class="label">How I applied it</span>
+            <div class="xref-places" role="group" aria-label="Show only what I used at">
+              <button class="place" type="button" data-place="dion" data-name="Dion" data-count="5" aria-pressed="false"><span>Dion</span></button>
+              <button class="place" type="button" data-place="nust" data-name="NUST" data-count="5" aria-pressed="false"><span>NUST</span></button>
+              <button class="place" type="button" data-place="clients" data-name="Client websites" data-count="3" aria-pressed="false"><span>Clients</span></button>
+              <button class="place" type="button" data-place="ids" data-name="Intrusion detector" data-count="2" aria-pressed="false"><span>Detector</span></button>
+              <button class="place" type="button" data-place="uni" data-name="University and contests" data-count="3" aria-pressed="false"><span>University</span></button>
+            </div>
+          </div>
+          <ol class="rows skill-rows">
+            <li>
+              <h3>React, Vite and progressive web apps</h3>
+              <div class="skill-text">
+                <p class="skill-all">I built Dion's cashier and owner screens as installable web apps designed for phones first. I also built the attendance platform's frontend at NUST and the reusable components of LebaneseArc.org.</p>
+                <p class="skill-at" data-place="dion" hidden>I built Dion's cashier and owner screens as installable web apps designed for phones first.</p>
+                <p class="skill-at" data-place="nust" hidden>I built the attendance platform's frontend.</p>
+                <p class="skill-at" data-place="clients" hidden>I built the reusable components of LebaneseArc.org.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li data-place="dion">Dion</li><li data-place="nust">NUST</li><li data-place="clients">LebaneseArc.org</li><li class="no" data-place="ids" aria-hidden="true"></li><li class="no" data-place="uni" aria-hidden="true"></li></ul>
+            </li>
+            <li>
+              <h3>Node.js, TypeScript and REST APIs</h3>
+              <div class="skill-text">
+                <p class="skill-all">I wrote the APIs behind Dion and the Fastify API of the attendance platform at NUST, plus a structured REST layer for LebaneseArc.org.</p>
+                <p class="skill-at" data-place="dion" hidden>I wrote the APIs behind Dion.</p>
+                <p class="skill-at" data-place="nust" hidden>I wrote the Fastify API of the attendance platform.</p>
+                <p class="skill-at" data-place="clients" hidden>I wrote a structured REST layer for LebaneseArc.org.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li data-place="dion">Dion</li><li data-place="nust">NUST</li><li data-place="clients">LebaneseArc.org</li><li class="no" data-place="ids" aria-hidden="true"></li><li class="no" data-place="uni" aria-hidden="true"></li></ul>
+            </li>
+            <li>
+              <h3>PostgreSQL and database design</h3>
+              <div class="skill-text">
+                <p class="skill-all">For Dion I designed tenant isolation, ledgers that are never edited, and payment commands that are safe to repeat, along with split payments, refunds and reporting. I used PostgreSQL 16 at NUST and also work with MySQL.</p>
+                <p class="skill-at" data-place="dion" hidden>I designed tenant isolation, ledgers that are never edited, and payment commands that are safe to repeat, along with split payments, refunds and reporting.</p>
+                <p class="skill-at" data-place="nust" hidden>I used PostgreSQL 16 for the attendance platform.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li data-place="dion">Dion</li><li data-place="nust">NUST</li><li class="no" data-place="clients" aria-hidden="true"></li><li class="no" data-place="ids" aria-hidden="true"></li><li class="no" data-place="uni" aria-hidden="true"></li></ul>
+            </li>
+            <li>
+              <h3>Applied security</h3>
+              <div class="skill-text">
+                <p class="skill-all">At Dion I use PostgreSQL row-level security and authorization that fails closed. At NUST I built one-time passwords, WebAuthn sign-in, role-based access, hybrid post-quantum TLS 1.3, ML-DSA-65 signatures and a SHA3-256 audit chain. I hold two cybersecurity certificates and compete in capture-the-flag contests.</p>
+                <p class="skill-at" data-place="dion" hidden>I use PostgreSQL row-level security and authorization that fails closed.</p>
+                <p class="skill-at" data-place="nust" hidden>I built one-time passwords, WebAuthn sign-in, role-based access, hybrid post-quantum TLS 1.3, ML-DSA-65 signatures and a SHA3-256 audit chain.</p>
+                <p class="skill-at" data-place="uni" hidden>I hold two cybersecurity certificates and compete in capture-the-flag contests.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li data-place="dion">Dion</li><li data-place="nust">NUST</li><li class="no" data-place="clients" aria-hidden="true"></li><li class="no" data-place="ids" aria-hidden="true"></li><li data-place="uni">Capture-the-flag contests</li></ul>
+            </li>
+            <li>
+              <h3>AWS, Docker and CI/CD</h3>
+              <div class="skill-text">
+                <p class="skill-all">I ship Dion's releases with Docker and AWS (EC2, RDS, S3, CloudFront, IAM and ACM), using CI/CD pipelines and database migrations.</p>
+                <p class="skill-at" data-place="dion" hidden>I ship Dion's releases with Docker and AWS (EC2, RDS, S3, CloudFront, IAM and ACM), using CI/CD pipelines and database migrations.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li data-place="dion">Dion</li><li class="no" data-place="nust" aria-hidden="true"></li><li class="no" data-place="clients" aria-hidden="true"></li><li class="no" data-place="ids" aria-hidden="true"></li><li class="no" data-place="uni" aria-hidden="true"></li></ul>
+            </li>
+            <li>
+              <h3>Java and problem solving</h3>
+              <div class="skill-text">
+                <p class="skill-all">I built and tested a modular intrusion detector in Java on my own. I study data structures, algorithms and object-oriented programming in my degree, and I compete in ICPC. I also use Python and C++.</p>
+                <p class="skill-at" data-place="ids" hidden>I built and tested a modular intrusion detector in Java on my own.</p>
+                <p class="skill-at" data-place="uni" hidden>I study data structures, algorithms and object-oriented programming in my degree, and I compete in ICPC.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li class="no" data-place="dion" aria-hidden="true"></li><li class="no" data-place="nust" aria-hidden="true"></li><li class="no" data-place="clients" aria-hidden="true"></li><li data-place="ids">Intrusion detector</li><li data-place="uni">My degree, ICPC</li></ul>
+            </li>
+            <li>
+              <h3>Testing and verification</h3>
+              <div class="skill-text">
+                <p class="skill-all">I validated the NUST platform with 539 automated tests and 7,063 NIST test vectors, and tested my intrusion detector against simulated attacks.</p>
+                <p class="skill-at" data-place="nust" hidden>I validated the platform with 539 automated tests and 7,063 NIST test vectors.</p>
+                <p class="skill-at" data-place="ids" hidden>I tested my intrusion detector against simulated attacks.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li class="no" data-place="dion" aria-hidden="true"></li><li data-place="nust">NUST</li><li class="no" data-place="clients" aria-hidden="true"></li><li data-place="ids">Intrusion detector</li><li class="no" data-place="uni" aria-hidden="true"></li></ul>
+            </li>
+            <li>
+              <h3>Communication and leadership</h3>
+              <div class="skill-text">
+                <p class="skill-all">On client websites I work directly with business owners from first requirements to delivery. I led a three-person robotics team to a top-10 finish, and I lead membership for my university's ACM student chapter.</p>
+                <p class="skill-at" data-place="clients" hidden>I work directly with business owners from first requirements to delivery.</p>
+                <p class="skill-at" data-place="uni" hidden>I led a three-person robotics team to a top-10 finish, and I lead membership for my university's ACM student chapter.</p>
+              </div>
+              <ul class="used" aria-label="Used at"><li class="no" data-place="dion" aria-hidden="true"></li><li class="no" data-place="nust" aria-hidden="true"></li><li data-place="clients">Client websites</li><li class="no" data-place="ids" aria-hidden="true"></li><li data-place="uni">Robotics team, ACM chapter</li></ul>
+            </li>
+          </ol>
+          <p class="xref-sum" aria-live="polite"><span data-xref-sum>Eight skills, five places.</span> <a class="line-link thread" data-xref-link href="#work" hidden></a></p>
+        </div>
       </div>
     </section>
 
@@ -281,36 +382,74 @@
         </div>
         <div class="split-side" data-fade><p class="side-note">What I learned from contact with working professionals and workplaces.</p></div>
       </header>
+      <!-- Told in the order it happened: researched, asked, watched, reflected. -->
       <div class="container">
-        <ul class="rows entries">
-          <li class="entry" id="reflection">
-            <span class="ref">5</span>
-            <h3>Work-based learning self-reflection</h3>
-            <p>Two pages on how the interview, job shadowing, my NUST internship and my work on Dion shaped my skills, my experience and my career direction.</p>
-            <button class="btn small" type="button" data-open="doc-reflection">Read</button>
+        <ol class="path">
+          <li class="path-step" id="vce">
+            <div class="path-when"><h3>Researched</h3><p class="label">27 September 2026</p></div>
+            <div class="path-body">
+              <p class="path-title">Virtual career exploration</p>
+              <p>Research into software development as a career, two published interviews with engineers, and one employer.</p>
+              <p class="actions"><button class="btn small" type="button" data-open="doc-vce">Read</button><button class="btn small" type="button" id="vce-video" data-open="doc-vce-video">Watch the presentation, 2:40</button></p>
+            </div>
           </li>
-          <li class="entry" id="vce">
-            <span class="ref">7</span>
-            <h3>Virtual career exploration</h3>
-            <p>Research into software development as a career, two published interviews with engineers, and one employer.</p>
-            <button class="btn small" type="button" data-open="doc-vce">Read</button>
+          <li class="path-step" id="interview">
+            <div class="path-when"><h3>Asked</h3><p class="label">21 November 2026</p></div>
+            <div class="path-body">
+              <p class="path-title">Informational interview</p>
+              <p>My interview with Halim Gebrael, DevOps Engineer at CloudHarbor S.A.L, about his job, his path into it and his advice. Six of the questions I asked are here. Choose one to read what he said.</p>
+              <div class="ask" data-ask>
+                <ul class="ask-q" aria-label="Questions I asked">
+                  <li><button type="button" aria-pressed="true" data-answer="I look for someone who is willing to learn and communicates well. DevOps involves working with developers and operations staff, so people need to explain problems clearly and work together.">What do you look for in a quality employee?</button></li>
+                  <li><button type="button" aria-pressed="false" data-answer="I use Linux and scripting to automate routine tasks. Git helps me track code changes, and our continuous integration and delivery (CI/CD) pipelines build and test those changes before release. I also need to understand cloud infrastructure and containers and know how to troubleshoot a service when an alert comes in.">What skills or talents are essential to being effective in your job?</button></li>
+                  <li><button type="button" aria-pressed="false" data-answer="1. Some applicants struggle to explain what they know in an interview. 2. Some know the theory but have little hands-on experience to show an employer. 3. Many applicants are unfamiliar with the DevOps tools employers use.">In your experience, what are the top three reasons why young people have difficulties being hired?</button></li>
+                  <li><button type="button" aria-pressed="false" data-answer="Build a project you can show and explain. Get to know people in the field and look for a mentor who can give you feedback as you gain experience.">What advice do you have for young employees who want to advance in their career?</button></li>
+                  <li><button type="button" aria-pressed="false" data-answer="We use more automation and AI tools in our daily work. We also address security earlier, while we design and build systems.">What sorts of changes are occurring in your occupation?</button></li>
+                  <li><button type="button" aria-pressed="false" data-answer="With your background, I would suggest looking into cybersecurity and data or AI engineering.">With the information you have about my education, skills and experience, what other fields or jobs would you suggest I research further?</button></li>
+                </ul>
+                <figure class="ask-a">
+                  <blockquote data-ask-answer aria-live="polite">I look for someone who is willing to learn and communicates well. DevOps involves working with developers and operations staff, so people need to explain problems clearly and work together.</blockquote>
+                  <figcaption><span class="label">Halim Gebrael, DevOps Engineer, CloudHarbor S.A.L</span><button class="btn small" type="button" data-open="doc-interview">Read all 23 answers</button></figcaption>
+                </figure>
+              </div>
+            </div>
           </li>
-          <li class="entry" id="vce-video">
-            <h3>Career exploration presentation</h3>
-            <p>The same research as a short text presentation. 2 minutes 40 seconds, no sound.</p>
-            <button class="btn small" type="button" data-open="doc-vce-video">Watch</button>
+          <li class="path-step" id="shadowing">
+            <div class="path-when"><h3>Watched</h3><p class="label">28 and 30 November 2026</p></div>
+            <div class="path-body">
+              <p class="path-title">Job shadowing: accounting</p>
+              <p>Two days, 8 hours, with Ahmad Houssami, Accountant at Lebanese United Real Estate Co. Holding, to learn how financial records are kept and what a ledger in software like Dion must follow.</p>
+              <div class="cause">
+                <div>
+                  <p class="label">What I watched</p>
+                  <ul>
+                    <li>Invoices are checked before they are recorded.</li>
+                    <li>Every transaction becomes a journal entry with a debit and a credit.</li>
+                    <li>The ledger is matched against the bank statement.</li>
+                    <li>Every payment needs approval and supporting documents first.</li>
+                  </ul>
+                </div>
+                <div>
+                  <p class="label">What I changed in Dion</p>
+                  <ul>
+                    <li>Every entry now records its date.</li>
+                    <li>Entries can only be added, never edited or reversed.</li>
+                  </ul>
+                  <p class="cause-go"><a class="line-link thread" href="#dion-ledger">Try both rules in the ledger below</a></p>
+                </div>
+              </div>
+              <p class="actions"><button class="btn small" type="button" data-open="doc-shadowing">Read the signed record</button></p>
+            </div>
           </li>
-          <li class="entry" id="interview">
-            <h3>Informational interview</h3>
-            <p>My interview with Halim Gebrael, DevOps Engineer at CloudHarbor S.A.L, about his job, his path into it and his advice. 21 November 2026.</p>
-            <button class="btn small" type="button" data-open="doc-interview">Read</button>
+          <li class="path-step" id="reflection">
+            <div class="path-when"><h3>Reflected</h3><p class="label">December 2026 <span class="ref">Item 5</span></p></div>
+            <div class="path-body">
+              <p class="path-title">Work-based learning self-reflection</p>
+              <p>Two pages on how the interview, job shadowing, my NUST internship and my work on Dion shaped my skills, my experience and my career direction.</p>
+              <p class="actions"><button class="btn small" type="button" data-open="doc-reflection">Read</button></p>
+            </div>
           </li>
-          <li class="entry" id="shadowing">
-            <h3>Job shadowing: accounting</h3>
-            <p>Two days with Ahmad Houssami, Accountant at Lebanese United Real Estate Co. Holding, to learn how financial records are kept and what a ledger in software like Dion must follow. 28 and 30 November 2026, 8 hours.</p>
-            <button class="btn small" type="button" data-open="doc-shadowing">Read</button>
-          </li>
-        </ul>
+        </ol>
       </div>
     </section>
 
@@ -330,10 +469,32 @@
             <p class="label">Handbook item 6b</p>
             <h3>Learning style graphic</h3>
             <span class="stripe"></span>
-            <p>How I learn, as one picture, with my strategy for a new workplace.</p>
+            <p>How I learn, as one picture, with my strategy for a new workplace. Its first line is "See it, try it, understand it", and this page is built the same way: wherever it can, it lets you try the thing it describes.</p>
             <button class="btn" type="button" data-open="doc-learning">View</button>
           </figcaption>
         </figure>
+
+        <div class="traits" id="bigfive" data-traits>
+          <div class="traits-head">
+            <p class="label">Handbook item 7</p>
+            <h3>Big Five personality reflection</h3>
+            <p>My five scores, drawn to scale. Choose one to read what it says about me as an employee.</p>
+          </div>
+          <div class="traits-body">
+            <ul class="traits-list">
+              <li><button class="trait" type="button" aria-pressed="true" style="--p:75" data-level="High" data-says="I am generally organized, responsible, and focused on completing my work properly."><span class="trait-name">Conscientiousness</span><span class="trait-rule" aria-hidden="true"><i></i></span><b>75%</b></button></li>
+              <li><button class="trait" type="button" aria-pressed="false" style="--p:50" data-level="Moderate" data-says="I can cooperate with others and be understanding, but I also have my own opinions and can speak up when I disagree."><span class="trait-name">Agreeableness</span><span class="trait-rule" aria-hidden="true"><i></i></span><b>50%</b></button></li>
+              <li><button class="trait" type="button" aria-pressed="false" style="--p:23" data-level="Low" data-says="I am usually emotionally stable and able to stay calm under pressure."><span class="trait-name">Neuroticism</span><span class="trait-rule" aria-hidden="true"><i></i></span><b>23%</b></button></li>
+              <li><button class="trait" type="button" aria-pressed="false" style="--p:58" data-level="Moderate" data-says="I am open to learning new things and considering new ideas, while still being practical."><span class="trait-name">Openness</span><span class="trait-rule" aria-hidden="true"><i></i></span><b>58%</b></button></li>
+              <li><button class="trait" type="button" aria-pressed="false" style="--p:83" data-level="High" data-says="I am outgoing, social, and comfortable communicating with other people."><span class="trait-name">Extraversion</span><span class="trait-rule" aria-hidden="true"><i></i></span><b>83%</b></button></li>
+            </ul>
+            <div class="traits-says">
+              <p class="label" data-traits-level>Conscientiousness: high</p>
+              <p class="traits-text" data-traits-text aria-live="polite">I am generally organized, responsible, and focused on completing my work properly.</p>
+              <button class="btn small" type="button" data-open="doc-bigfive">Read the reflection</button>
+            </div>
+          </div>
+        </div>
 
         <ul class="rows entries">
           <li class="entry" id="linkedin">
@@ -341,12 +502,6 @@
             <h3>LinkedIn profile</h3>
             <p>My public profile for networking and job seeking.</p>
             <a class="btn small" href="https://www.linkedin.com/in/karim-jobeily-a479a2343" target="_blank" rel="noopener">Open</a>
-          </li>
-          <li class="entry" id="bigfive">
-            <span class="ref">7</span>
-            <h3>Big Five personality reflection</h3>
-            <p>What my five scores say about me as an employee.</p>
-            <button class="btn small" type="button" data-open="doc-bigfive">Read</button>
           </li>
           <li class="entry" id="emails">
             <h3>Professional emails</h3>
@@ -394,17 +549,18 @@
             </ul>
             <p class="fine">Built with React, Vite, Node.js and PostgreSQL on AWS.</p>
           </div>
-          <div class="demo" data-demo="dion" hidden>
-            <p class="demo-cap"><b>Try the ledger.</b> Nothing in it is ever edited or erased.</p>
+          <div class="demo" data-demo="dion" id="dion-ledger" hidden>
+            <p class="demo-cap"><b>Try the ledger.</b> Every entry carries its date, and nothing in it is ever edited or erased.</p>
             <table class="ledger">
-              <thead><tr><th scope="col">No.</th><th scope="col">Entry</th><th scope="col" class="num">Amount</th></tr></thead>
+              <thead><tr><th scope="col">No.</th><th scope="col">Entry</th><th scope="col">Recorded</th><th scope="col" class="num">Amount</th></tr></thead>
               <tbody></tbody>
-              <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num" data-total></td></tr></tfoot>
+              <tfoot><tr><th scope="row" colspan="3">Total</th><td class="num" data-total></td></tr></tfoot>
             </table>
             <p class="demo-actions">
               <button class="btn small" type="button" data-act="pay">Send a payment</button>
               <button class="btn small" type="button" data-act="again">Send the same one again</button>
               <button class="btn small" type="button" data-act="refund">Refund the last one</button>
+              <button class="btn small" type="button" data-act="edit">Try to edit entry 01</button>
             </p>
             <p class="demo-note" aria-live="polite">A sample ledger with two payments in it. Add your own.</p>
           </div>
@@ -432,17 +588,28 @@
             <p class="fine">Built with React, Fastify, TypeScript and PostgreSQL 16. This demo fingerprints records with SHA-256 in your browser. The real system uses SHA3-256 and ML-DSA-65 signatures.</p>
           </div>
           <div class="demo" data-demo="attendance" hidden>
-            <p class="demo-cap"><b>Try the record chain.</b> Each check-in is fingerprinted together with the one before it.</p>
+            <p class="demo-cap"><b>Try a check-in.</b> The code changes every few seconds and works only once.</p>
+            <div class="pass">
+              <div class="pass-code" data-pass-code role="img" aria-label="A QR code holding a one-time check-in token"></div>
+              <div class="pass-side">
+                <p class="label">One-time token</p>
+                <p class="pass-token" data-pass-token></p>
+                <span class="pass-clock" aria-hidden="true"><i data-pass-clock></i></span>
+                <p class="pass-state" data-pass-state>Fresh. It can be used once.</p>
+                <p class="fine">A real QR code: a phone camera reads the token above. Here, the button does the scanning.</p>
+              </div>
+            </div>
+            <p class="demo-cap"><b>Then try the record chain.</b> Each check-in is fingerprinted together with the one before it.</p>
             <table class="chain">
               <thead><tr><th scope="col">No.</th><th scope="col">Recorded at (UTC)</th><th scope="col">Fingerprint</th><th scope="col">Check</th></tr></thead>
               <tbody></tbody>
             </table>
             <p class="demo-actions">
-              <button class="btn small" type="button" data-act="scan">Record a check-in</button>
+              <button class="btn small" type="button" data-act="scan">Scan the code</button>
               <button class="btn small" type="button" data-act="tamper">Tamper with record 1</button>
               <button class="btn small" type="button" data-act="repair">Repair it</button>
             </p>
-            <p class="demo-note" aria-live="polite">Three sample check-ins, each chained to the one before it.</p>
+            <p class="demo-note" aria-live="polite">Three sample check-ins, each chained to the one before it. Scan the code to add yours.</p>
           </div>
         </div>
       </article>
@@ -467,10 +634,10 @@
               <a class="tile-image" href="https://lebanesearc.org" target="_blank" rel="noopener"><img src="media/site-lebanesearc.webp" width="1440" height="860" alt="The home page of LebaneseArc.org, the Lebanese Association for Respiratory Care." loading="lazy"></a>
               <figcaption><h4><a href="https://lebanesearc.org" target="_blank" rel="noopener">LebaneseArc.org</a></h4><span class="stripe"></span><p>A React site made from reusable components, with a structured REST layer.</p></figcaption>
             </figure>
-            <div class="tile tile-text">
-              <h4>DecoRentalLB.com</h4>
-              <p>The site for a decor rental business, built with the owner from first requirements to delivery.</p>
-            </div>
+            <figure class="tile tile-wide">
+              <a class="tile-image" href="https://decorentallb.com" target="_blank" rel="noopener"><img src="media/site-decorental.webp" width="1440" height="860" alt="The home page of DecoRentalLB.com: event decor to rent across Lebanon." loading="lazy"></a>
+              <figcaption><h4><a href="https://decorentallb.com" target="_blank" rel="noopener">DecoRentalLB.com</a></h4><span class="stripe"></span><p>An event decor rental shop: a searchable catalogue, booking by event date, a cart and booking tracking, built with the owner from first requirements to delivery.</p></figcaption>
+            </figure>
           </div>
         </div>
       </article>
@@ -490,13 +657,14 @@
             <p class="fine">Built in Java. The traffic here is simulated, and the detection rule runs live in your browser.</p>
           </div>
           <div class="demo" data-demo="ids" hidden>
-            <p class="demo-cap"><b>Start an attack.</b> Requests per client in the last 5 seconds.</p>
+            <p class="demo-cap"><b>Be the attacker.</b> Requests per client in the last 5 seconds. The last line is you.</p>
             <ul class="traffic"></ul>
             <p class="demo-actions">
-              <button class="btn small" type="button" data-act="attack">Start an attack</button>
+              <button class="btn small" type="button" data-act="hit">Send a request</button>
+              <button class="btn small" type="button" data-act="attack">Let a script attack</button>
               <button class="btn small" type="button" data-act="reset">Reset the traffic</button>
             </p>
-            <p class="demo-note" aria-live="polite">Normal traffic. Every client stays under the limit of 10 requests in 5 seconds.</p>
+            <p class="demo-note" aria-live="polite">Normal traffic. Every client stays under the limit of 10 requests in 5 seconds. Press "Send a request" more than 10 times in 5 seconds to get yourself blocked.</p>
           </div>
         </div>
       </article>
@@ -512,7 +680,7 @@
         <div class="split-side" data-fade><p class="side-note">Certificates, leadership and competitions.</p></div>
       </header>
       <div class="container medium">
-        <p class="statement beyond-lead" data-fade>I co-founded my university's ACM student chapter and lead its membership. I helped organise it from March 2025 until it was officially established in spring 2026, built its student contact database, and ran the membership side of its cybersecurity event: invitations, registration and attendance.</p>
+        <p class="statement beyond-lead" data-fade>I co-founded my university's ACM student chapter and lead its membership. I helped organize it from March 2025 until it was officially established in spring 2026, built its student contact database, and ran the membership side of its cybersecurity event: invitations, registration and attendance.</p>
         <dl class="cols cols-4 roll">
           <div><dt class="label">Certificates</dt><dd>Google Cybersecurity Professional Certificate, 2024</dd><dd>Semicolon ETH101 Cybersecurity Certificate, 2025</dd></div>
           <div><dt class="label">Leadership</dt><dd>Co-founding member and membership lead, ACM Student Chapter, Beirut Arab University, 2025 to now</dd></div>
@@ -560,7 +728,7 @@
   </main>
 
   <!-- The round menu button appears once the first screen has begun to scroll away. -->
-  <div class="menu-btn-wrap"><button class="menu-btn magnetic" type="button" aria-label="Sections" aria-expanded="false" aria-controls="menu-panel" data-strength="50" data-strength-text="25"><span class="btn-fill"></span><span class="mag-text"><span class="menu-bars"></span></span></button></div>
+  <div class="menu-btn-wrap"><button class="menu-btn magnetic" type="button" aria-label="Sections" aria-expanded="false" aria-controls="menu-panel" data-strength="50" data-strength-text="25"><span class="btn-fill"></span><span class="mag-text"><span class="menu-bars"></span></span><svg class="menu-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5" pathLength="1"/></svg></button></div>
   <div class="menu-back" aria-hidden="true"></div>
   <nav class="menu-panel theme-dark" id="menu-panel" aria-label="Sections">
     <div class="menu-curve" aria-hidden="true"><i></i></div>
@@ -694,7 +862,7 @@
       <p>Before I begin working on your wedding invitation, I would like to confirm all of the details to make sure the final design meets your requirements.</p>
       <p>Could you please confirm your preferred design or style, invitation size, exact wording and names, color choices, paper type and quality, number of invitations, and any special details such as envelopes, finishes, or decorations? Please also let me know your preferred deadline.</p>
       <p>Once I receive these details, I will be able to start the design. Thank you, and I look forward to creating your invitation.</p>
-      <p>Best regards,</p>
+      <p>Best regards,<br>Kareem Jobeily</p>
     </div>
 
     <h3>2. Weekly accomplishment report</h3>
@@ -705,7 +873,7 @@
       <p>This week, I completed my assigned tasks, finished the required project updates, attended team meetings, responded to work-related emails, and organized the documents needed for the current project.</p>
       <p>Next week, I plan to continue working on the project, complete the next set of assigned tasks, follow up on any pending items, attend scheduled meetings, and prepare any required updates or reports.</p>
       <p>Please let me know if you need any additional information.</p>
-      <p>Best regards,</p>
+      <p>Best regards,<br>Kareem Jobeily</p>
     </div>
 
     <h3>3. Asking for clarification about new benefits</h3>
@@ -860,8 +1028,10 @@
     <video class="doc-video" src="media/Virtual-Career-Exploration.mp4" controls playsinline preload="metadata"></video>
   </template>
 
-  <script src="site.js?v=8" defer></script>
+  <script src="qr.js?v=1" defer></script>
+  <script src="site.js?v=9" defer></script>
   <script src="motion.js?v=2" defer></script>
+  <script src="chapters.js?v=1" defer></script>
   <script src="globe.js?v=3" defer></script>
 </body>
 </html>
