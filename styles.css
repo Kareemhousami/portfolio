@@ -168,6 +168,11 @@ a { color: inherit; }
 .toplink::after { content: ""; position: absolute; left: 50%; bottom: -0.5em; width: calc(1rem / 2.75); height: calc(1rem / 2.75); border-radius: 50%; background: currentColor; transform: translate(-50%, -50%) scale(0); transition: transform 0.3s var(--ease); }
 .toplink:hover::after, .toplink:focus-visible::after { transform: translate(-50%, -50%) scale(1); }
 .topmenu { display: none; }
+/* The whole portfolio as a PDF, from the first screen. */
+.topend { display: flex; align-items: center; gap: 0.35em; }
+.toppdf { background: var(--ink); color: #FFFFFF; box-shadow: none; --fill: #FFFFFF; --on: var(--ink); }
+.btn svg { width: 1em; height: 1em; flex: none; margin-right: 0.6em; }
+.index-pdf { margin-top: 1.5em; }
 .topmenu::after, .topmenu:hover::after { left: 0; bottom: 50%; transform: translate(-50%, 50%) scale(1); }
 
 /* "© Portfolio by Kareem" turns into "© Kareem Jobeily" when pointed at. */
@@ -190,6 +195,17 @@ a { color: inherit; }
 }
 @media (max-width: 540px) {
   .topbar { padding: var(--gap) calc(var(--gap) * 0.5) var(--gap) calc(var(--gap) * 0.33); }
+  .toppdf-word { display: none; }
+  .index-pdf .btn { width: 100%; height: auto; min-height: 3.75em; padding: 0.9em 1.4em; white-space: normal; text-align: center; }
+}
+@media (max-width: 400px) {
+  .credit { padding-inline: 0.4rem; }
+  .btn.toppdf { padding: 0 0.9em; }
+  .topend { gap: 0.15em; }
+  .topmenu { padding-right: 0.3rem; }
+}
+@media (max-width: 340px) {
+  .credit-by { display: none; }
 }
 
 /* ---------- The stage: the first screen ---------- */
