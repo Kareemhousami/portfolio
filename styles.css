@@ -645,6 +645,22 @@ a { color: inherit; }
 .shot:nth-child(3) { grid-column: 1 / -1; width: 70%; justify-self: center; }
 @media (hover: hover) { .shot:hover { transform: translateY(-0.4rem); } }
 
+/* Comic strips, and the calendar with its task list: screenshots that open full size. */
+.strips { display: grid; gap: calc(var(--gap) * 0.9); width: min(100%, 46rem, calc((100svh - 24rem) * 1.49)); margin-inline: auto; }
+.strip figcaption { margin-bottom: 0.6rem; }
+.strip-shot { display: block; width: 100%; padding: 0; border: 0; background: #FFFFFF; cursor: pointer; box-shadow: 0 0.15rem 0.4rem rgb(11 11 15 / 0.14), 0 1.2rem 2.4rem rgb(11 11 15 / 0.18); transition: transform 0.4s var(--ease); }
+.strip-shot img { width: 100%; }
+@media (hover: hover) { .strip-shot:hover { transform: translateY(-0.4rem); } }
+.cal { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: var(--gap); align-items: start; width: min(100%, 52rem); margin-inline: auto; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 1.4rem; font-size: 0.92em; }
+.cal-key li { display: flex; align-items: center; gap: 0.5em; }
+.cal-key i { width: 0.8em; height: 0.8em; border-radius: 0.2em; background: var(--c); }
+.ix-strips img { width: 80%; border-radius: 0.2rem; }
+.ix-strips img:nth-child(1) { left: 6%; top: 16%; }
+.ix-strips img:nth-child(2) { left: 14%; top: 46%; }
+.sheets-tall .sheet-front { width: 56%; left: 22%; top: 2%; }
+.doc-narrow { width: min(100%, 26rem); align-self: center; }
+
 /* Certificates and the rest. */
 .roll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); row-gap: calc(var(--gap) * 1.2); }
 .roll > div { border-top: 1px solid var(--ink); padding-top: 1rem; }
@@ -831,6 +847,7 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
   .page-wide .page-text { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
   .sheets { width: min(100%, 32rem); }
   .sheets-one { width: min(100%, 30rem); }
+  .strips { width: min(100%, 46rem); }
   .tally { flex-direction: row; flex-wrap: wrap; }
   .tally li { flex: 1 1 12rem; }
   .pb-track { display: none; }
@@ -838,6 +855,7 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
 }
 @media (max-width: 540px) {
   .skills, .roll, .two-lists { grid-template-columns: minmax(0, 1fr); }
+  .cal { grid-template-columns: minmax(0, 1fr); }
   .two-lists { row-gap: 1.2rem; }
   .skills h3 { min-height: 0; }
   .info { grid-template-columns: minmax(0, 1fr); }
