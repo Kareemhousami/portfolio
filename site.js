@@ -1,14 +1,260 @@
-// What the page does: the reader that opens documents in full, the two
-// sheets in the documents block, and the three live demos in "Samples of my
-// work". How the page moves is in motion.js; the instruments in the other
-// chapters (the plan, the skills, the interview) are in chapters.js.
+// What the page does: the pages, read by scrolling, the bars that join them,
+// the ending, and the reader that opens documents in full. The globe is in globe.js.
 //
-// Every demo runs real logic in the visitor's browser. Where a demo differs
-// from the real system (sample data, simulated traffic, a different hash),
-// the page says so next to it.
+// Home is the first screen and the Index. The pages follow one another down
+// the screen; on a large screen each stays in place while the next slides up
+// over it. Every page has its own address (#about, #plan...), so links, the
+// back button and bookmarks work. Without this script the pages simply scroll.
 
 (() => {
   const root = document.documentElement;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stacked = window.matchMedia('(min-width: 993px) and (min-height: 640px)');
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const two = (n) => String(n).padStart(2, '0');
+
+  // ---------- The first screen, as it was ----------
+  // The name crosses the screen at a steady pace, is pushed along by the
+  // scroll, and turns round (easing through a standstill) when the page is
+  // scrolled back. The portrait leaves more slowly than the page.
+
+  const nameTrack = document.querySelector('.stage-track');
+  if (nameTrack && !calm) {
+    let unit = 0, travelled = 0, pace = 1, heading = 1, lastY = window.scrollY, shown = true;
+    const measureName = () => { unit = nameTrack.firstElementChild.getBoundingClientRect().width; };
+    measureName();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureName);
+    window.addEventListener('resize', measureName);
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y !== lastY) heading = y > lastY ? 1 : -1;
+      lastY = y;
+    }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { shown = entry.isIntersecting; }).observe(nameTrack);
+    let last = performance.now();
+    (function step(time) {
+      const dt = Math.min(time - last, 60);
+      last = time;
+      if (shown && unit) {
+        pace += (heading - pace) * (1 - Math.exp(-dt / 180));
+        travelled += pace * (unit / 18000) * dt;         // one name every 18 seconds
+        let x = -((travelled + window.scrollY * 0.4) % unit);
+        if (x > 0) x -= unit;
+        nameTrack.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      }
+      requestAnimationFrame(step);
+    })(last);
+  }
+
+  const stageEl = document.querySelector('.stage');
+  const stagePhoto = document.querySelector('.stage-photo figure');
+  const roleArrow = document.querySelector('.stage-role .arrow');
+  const globeEl = document.querySelector('.globe');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const wideScreen = window.matchMedia('(min-width: 721px)');
+  let stageH = stageEl ? stageEl.offsetHeight : 0;
+  window.addEventListener('resize', () => { stageH = stageEl.offsetHeight; });
+  function stageFrame() {
+    if (calm || !stageEl) return;
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    if (y > stageH) return;
+    const depth = wideScreen.matches && finePointer.matches;
+    if (stagePhoto) stagePhoto.style.setProperty('--drift', (depth ? y * 0.3 : 0).toFixed(1) + 'px');
+    if (roleArrow) roleArrow.style.setProperty('--turn', (clamp((y - (stageH - vh)) / vh, 0, 1) * 90).toFixed(1) + 'deg');
+    if (globeEl) globeEl.style.setProperty('--turn', (clamp(y / vh, 0, 1) * 90).toFixed(1) + 'deg');
+  }
+
+  // ---------- The pages ----------
+
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const keys = pages.map((page) => page.id.replace(/^page-/, ''));
+  const bar = document.querySelector('.pagebar');
+  const foot = document.querySelector('.pagefoot');
+  const track = bar.querySelector('.pb-track');
+  const now = bar.querySelector('[data-pb-now]');
+  const prev = foot.querySelector('.pf-prev');
+  const next = foot.querySelector('.pf-next');
+  const closing = document.querySelector('.closing');
+  bar.querySelector('[data-pb-all]').textContent = two(pages.length);
+  bar.hidden = false;
+  foot.hidden = false;
+
+  // One mark on the line for every page; pointing at one shows its name.
+  const marks = pages.map((page, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `#${keys[i]}`;
+    a.dataset.name = page.dataset.short;
+    a.setAttribute('aria-label', page.dataset.short);
+    li.append(a);
+    track.append(li);
+    return a;
+  });
+
+  let current = -2; // the page being read; -1 before the pages begin
+
+  function setCurrent(index) {
+    if (index === current) return;
+    current = index;
+    if (index < 0) return;
+    const page = pages[index];
+    now.textContent = two(index + 1);
+    marks.forEach((mark, i) => {
+      mark.classList.toggle('is-past', i < index);
+      if (i === index) mark.setAttribute('aria-current', 'page');
+      else mark.removeAttribute('aria-current');
+    });
+    prev.href = index > 0 ? `#${keys[index - 1]}` : '#index';
+    prev.querySelector('.pf-name').textContent = index > 0 ? pages[index - 1].dataset.short : 'Index';
+    next.href = index < pages.length - 1 ? `#${keys[index + 1]}` : '#contact';
+    next.querySelector('.pf-name').textContent = index < pages.length - 1 ? pages[index + 1].dataset.short : 'Contact';
+    root.dataset.tone = ['sky', 'tint', 'dark'].find((t) => page.classList.contains(`tone-${t}`)) || 'white';
+  }
+
+  // A page taller than the window scrolls instead of staying in place.
+  const inners = pages.map((page) => page.querySelector('.page-in'));
+  const covers = pages.map(() => 0);
+  let talls = pages.map(() => false);
+  function measure() {
+    pages.forEach((page) => page.classList.remove('is-tall'));
+    talls = pages.map((page) => stacked.matches && page.scrollHeight > window.innerHeight + 2);
+    pages.forEach((page, i) => page.classList.toggle('is-tall', talls[i]));
+  }
+
+  // ---------- The ending: the curve flattens as the dark block comes up ----------
+
+  const curve = document.querySelector('.curve i');
+  const closingMove = document.querySelector('.closing-move');
+  const closingArrow = document.querySelector('.closing-top .arrow');
+  const slid = document.querySelector('[data-slide]');
+  const wide = window.matchMedia('(min-width: 721px)');
+  const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  let waiting = false;
+  function frame() {
+    waiting = false;
+    stageFrame();
+    const vh = window.innerHeight;
+    const tops = pages.map((page) => page.getBoundingClientRect().top);
+    const endTop = closing ? closing.getBoundingClientRect().top : Infinity;
+
+    // The page being read is the last one whose top has passed the middle of the window.
+    let index = -1;
+    tops.forEach((top, i) => { if (top <= vh * 0.5) index = i; });
+    setCurrent(index);
+    root.classList.toggle('bars-on', index >= 0 && endTop > vh * 0.55);
+
+    // A page being covered dims and settles back.
+    // Only the page being covered changes, and only when its value does.
+    if (!calm) {
+      pages.forEach((page, i) => {
+        const coverTop = i < pages.length - 1 ? tops[i + 1] : endTop;
+        let cover = stacked.matches && !talls[i] ? clamp(1 - coverTop / vh, 0, 1) : 0;
+        cover = Math.round(cover * 200) / 200;
+        if (cover === covers[i]) return;
+        covers[i] = cover;
+        const inner = inners[i];
+        if (cover === 0) {
+          inner.style.transform = '';
+          inner.style.opacity = '';
+          inner.style.willChange = '';
+        } else {
+          inner.style.willChange = 'transform, opacity';
+          inner.style.transform = `translate3d(0, ${(-cover * 4 * vh / 100).toFixed(1)}px, 0) scale(${(1 - cover * 0.05).toFixed(4)})`;
+          inner.style.opacity = (1 - cover * 0.55).toFixed(3);
+        }
+      });
+    }
+
+    if (closing && !calm && endTop < vh * 1.2) {
+      const box = closing.getBoundingClientRect();
+      const done = clamp((vh - box.top) / box.height, 0, 1);
+      const depth = wide.matches && pointer.matches;
+      if (curve) curve.style.setProperty('--curve', ((1 - done) * (wide.matches ? 10 : 7.5)).toFixed(2) + 'vh');
+      if (closingMove) closingMove.style.setProperty('--rise', (depth ? -(1 - done) * box.height * 0.4 : 0).toFixed(1) + 'px');
+      if (slid) slid.style.setProperty('--slide', (depth ? (1 - done) * box.height * 0.1 : 0).toFixed(1) + 'px');
+      if (closingArrow) closingArrow.style.setProperty('--turn', ((1 - done) * 15).toFixed(1) + 'deg');
+    }
+  }
+  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(frame); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', () => { measure(); ask(); });
+  measure();
+  frame();
+  // Pictures that arrive late can make a page taller.
+  window.addEventListener('load', () => { measure(); ask(); });
+
+  // ---------- A page's words rise into place the first time it arrives ----------
+
+  if (!calm && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('is-waiting');
+        entry.target.classList.add('is-arriving');
+        seen.unobserve(entry.target);
+      });
+    }, { threshold: 0.3 });
+    pages.forEach((page) => {
+      if (page.getBoundingClientRect().top < window.innerHeight * 0.7) return; // already on screen
+      page.classList.add('is-waiting');
+      seen.observe(page);
+    });
+  }
+
+  // ---------- Links, keys ----------
+
+  let chosenAt = 0; // a document chosen from the Index stays in front while the page scrolls under the pointer
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    // The Index card for the cover letter brings the letter to the front.
+    if (link.dataset.front) {
+      const sheets = document.querySelector('#page-documents .sheets');
+      if (sheets) sheets.dataset.front = link.dataset.front;
+      chosenAt = Date.now();
+    }
+  });
+
+  // Arrow keys go to the next or previous page; Escape goes back to the Index.
+  const go = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    history.pushState(null, '', `#${id}`);
+  };
+  document.addEventListener('keydown', (event) => {
+    if (current < 0 || root.classList.contains('is-reading')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); go(current < pages.length - 1 ? keys[current + 1] : 'contact'); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); go(current > 0 ? keys[current - 1] : 'index'); }
+    else if (event.key === 'Escape') { go('index'); }
+  });
+
+  // ---------- Sheets: point at one to bring it to the front ----------
+
+  document.querySelectorAll('.sheets').forEach((sheets) => {
+    const page = sheets.closest('.page');
+    page.querySelectorAll('[data-sheet]').forEach((item) => {
+      const front = () => { sheets.dataset.front = item.dataset.sheet; };
+      item.addEventListener('pointerenter', () => { if (Date.now() - chosenAt > 2500) front(); });
+      item.addEventListener('focusin', front);
+    });
+  });
+
+  // ---------- The time in Beirut ----------
+
+  const clock = document.querySelector('[data-beirut-time]');
+  if (clock && window.Intl) {
+    try {
+      const format = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Beirut', hour: '2-digit', minute: '2-digit', hour12: true, timeZoneName: 'short' });
+      const tell = () => { clock.textContent = format.format(new Date()); };
+      tell();
+      window.setInterval(tell, 1000);
+    } catch (error) { /* keep the fallback text */ }
+  }
 
   // ---------- The reader ----------
 
@@ -34,8 +280,6 @@
       openedBy = opener || null;
       if (canModal) reader.showModal();
       else reader.setAttribute('open', '');
-      // Focus goes to the reader itself, not to its first button, so no
-      // focus ring is drawn until the keyboard is used.
       reader.focus({ preventScroll: true });
       reader.scrollTop = 0;
       root.classList.add('is-reading');
@@ -46,11 +290,9 @@
       else reader.removeAttribute('open');
     }
 
-    // Runs however the reader was closed (the button, Escape, the back key).
     function afterClose() {
       root.classList.remove('is-reading');
-      // Stops a video that is still playing, and frees the pictures.
-      body.replaceChildren();
+      body.replaceChildren(); // stops a video that is still playing
       if (openedBy && document.contains(openedBy)) openedBy.focus({ preventScroll: true });
       openedBy = null;
     }
@@ -63,7 +305,6 @@
       }
     });
     reader.querySelector('.reader-close').addEventListener('click', closeDocument);
-    // A click on the dark area beside the page closes the reader too.
     reader.addEventListener('click', (event) => { if (event.target === reader) closeDocument(); });
     reader.addEventListener('close', afterClose);
     if (!canModal) {
@@ -71,399 +312,5 @@
         if (event.key === 'Escape' && reader.hasAttribute('open')) { closeDocument(); afterClose(); }
       });
     }
-  }
-
-  // ---------- The desk: bring a sheet to the front ----------
-
-  const sheets = document.querySelector('.desk-sheets');
-  if (sheets) {
-    document.querySelectorAll('.desk [data-sheet]').forEach((item) => {
-      const front = () => { sheets.dataset.front = item.dataset.sheet; };
-      item.addEventListener('pointerenter', front);
-      item.addEventListener('focusin', front);
-    });
-  }
-
-  // ---------- Shared by the demos ----------
-
-  const demoOf = (name) => document.querySelector(`.demo[data-demo="${name}"]`);
-  const money = (amount) => `${amount < 0 ? '−' : ''}$${Math.abs(amount).toFixed(2)}`;
-  const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  function randomHex(byteCount) {
-    const bytes = new Uint8Array(byteCount);
-    window.crypto.getRandomValues(bytes);
-    return toHex(bytes);
-  }
-  function cell(row, text, className) {
-    const td = document.createElement('td');
-    td.textContent = text;
-    if (className) td.className = className;
-    row.append(td);
-    return td;
-  }
-  function wire(block, actions, after) {
-    block.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-act]');
-      const action = button && actions[button.dataset.act];
-      if (!action) return;
-      Promise.resolve(action()).then(after).catch(() => {});
-    });
-  }
-
-  // ---------- Dion: an append-only ledger ----------
-
-  const dionBlock = demoOf('dion');
-  if (dionBlock && window.crypto && window.crypto.getRandomValues) {
-    const tbody = dionBlock.querySelector('tbody');
-    const totalCell = dionBlock.querySelector('[data-total]');
-    const note = dionBlock.querySelector('.demo-note');
-    const AMOUNTS = [4.5, 6, 8, 12, 15, 20];
-    const SHOWN = 7;
-    const entries = [
-      { key: 'a1c4', amount: 8, kind: 'payment', at: new Date(Date.now() - 14 * 60000) },
-      { key: '9e02', amount: 14.5, kind: 'payment', at: new Date(Date.now() - 5 * 60000) },
-    ];
-    let rejected = null;   // the key of a payment that just arrived twice
-    let fresh = false;     // whether the last entry was added a moment ago
-    let refused = false;   // whether someone just tried to edit entry 01
-    const two = (n) => String(n).padStart(2, '0');
-    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    // "03 Dec 20:14:05", in the visitor's own time. Narrow screens keep the time only.
-    function whenCell(row, at) {
-      const td = cell(row, '');
-      const day = document.createElement('span');
-      day.className = 'yr';
-      day.textContent = `${two(at.getDate())} ${MONTHS[at.getMonth()]} `;
-      td.append(day, `${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}`);
-    }
-    const total = () => entries.reduce((sum, entry) => sum + entry.amount, 0);
-
-    function draw() {
-      tbody.replaceChildren();
-      const first = Math.max(0, entries.length - SHOWN);
-      if (first > 0) {
-        const row = tbody.insertRow();
-        const td = cell(row, `${first} earlier ${first === 1 ? 'entry' : 'entries'}, still on the ledger`);
-        td.colSpan = 4;
-      }
-      entries.slice(first).forEach((entry, index) => {
-        const number = first + index + 1;
-        const refund = entry.kind === 'refund';
-        const row = tbody.insertRow();
-        if (refund) row.classList.add('is-refund');
-        if (fresh && number === entries.length) row.classList.add('is-new');
-        if (refused && number === 1) row.classList.add('is-refused');
-        cell(row, String(number).padStart(2, '0'));
-        cell(row, `${refund ? 'refund' : 'pay'} ${entry.key}`);
-        whenCell(row, entry.at);
-        cell(row, `${refund ? '' : '+'}${money(entry.amount)}`, 'num');
-      });
-      if (rejected) {
-        const row = tbody.insertRow();
-        row.className = 'is-rejected is-new';
-        cell(row, '—');
-        const td = cell(row, '');
-        const key = document.createElement('span');
-        key.className = 'key';
-        key.textContent = `pay ${rejected}`;
-        td.append(key, ' duplicate, ignored');
-        cell(row, '');
-        cell(row, '$0.00', 'num');
-      }
-      totalCell.textContent = money(total());
-      fresh = false;
-      refused = false;
-    }
-
-    wire(dionBlock, {
-      pay() {
-        const key = randomHex(2);
-        const amount = AMOUNTS[Math.floor(Math.random() * AMOUNTS.length)];
-        entries.push({ key, amount, kind: 'payment', at: new Date() });
-        rejected = null;
-        fresh = true;
-        note.textContent = `Payment ${key} for ${money(amount)} was accepted. The total is now ${money(total())}.`;
-      },
-      again() {
-        const last = [...entries].reverse().find((entry) => entry.kind === 'payment');
-        if (!last) { note.textContent = 'Send a payment first.'; return; }
-        rejected = last.key;
-        note.textContent = `Payment ${last.key} arrived a second time. The ledger recognized its key and ignored it, so the total is still ${money(total())}.`;
-      },
-      refund() {
-        const refunded = new Set(entries.filter((entry) => entry.kind === 'refund').map((entry) => entry.key));
-        const last = [...entries].reverse().find((entry) => entry.kind === 'payment' && !refunded.has(entry.key));
-        if (!last) { note.textContent = 'There is no payment left to refund.'; return; }
-        entries.push({ key: last.key, amount: -last.amount, kind: 'refund', at: new Date() });
-        rejected = null;
-        fresh = true;
-        note.textContent = `The refund for ${last.key} was added as a new entry of ${money(-last.amount)}. The original payment is still there, because nothing in the ledger is edited or erased.`;
-      },
-      edit() {
-        rejected = null;
-        refused = true;
-        note.textContent = `Refused. Entry 01 still says ${money(entries[0].amount)}, recorded when it was. The ledger has no edit and no delete: to undo a payment, it adds a refund as a new entry.`;
-      },
-    }, draw);
-
-    draw();
-    dionBlock.hidden = false;
-  }
-
-  // ---------- Attendance: a tamper-evident chain of check-ins ----------
-
-  const chainBlock = demoOf('attendance');
-  if (chainBlock && window.crypto && window.crypto.subtle) {
-    const tbody = chainBlock.querySelector('tbody');
-    const note = chainBlock.querySelector('.demo-note');
-    const GENESIS = '0'.repeat(64);
-    const SHOWN = 6;
-    const records = [];
-    let broken = [];
-    let original = null;   // record 1's true contents while it is tampered with
-    let fresh = false;
-
-    // The code students scan. It holds a random token, is replaced every few
-    // seconds, and is spent by the first scan.
-    const pass = chainBlock.querySelector('.pass');
-    const codeBox = chainBlock.querySelector('[data-pass-code]');
-    const tokenText = chainBlock.querySelector('[data-pass-token]');
-    const clock = chainBlock.querySelector('[data-pass-clock]');
-    const state = chainBlock.querySelector('[data-pass-state]');
-    const ROTATE = 9000;
-    let token = '';
-    let spent = false;
-    let rotating = 0;
-
-    function rotate() {
-      token = randomHex(8);
-      spent = false;
-      if (!pass || !window.KJ_QR) return;
-      const code = window.KJ_QR(`nust-attendance-demo/${token}`);
-      const quiet = 3;
-      const side = code.size + quiet * 2;
-      codeBox.innerHTML = `<svg viewBox="${-quiet} ${-quiet} ${side} ${side}" shape-rendering="crispEdges" aria-hidden="true"><path d="${code.path}" fill="currentColor"/></svg>`;
-      tokenText.textContent = token;
-      state.textContent = 'Fresh. It can be used once.';
-      pass.classList.remove('is-spent');
-      if (clock) {
-        clock.style.transition = 'none';
-        clock.style.transform = 'scaleX(1)';
-        void clock.offsetWidth;
-        clock.style.transition = `transform ${ROTATE}ms linear`;
-        clock.style.transform = 'scaleX(0)';
-      }
-    }
-    if (pass && !window.KJ_QR) pass.hidden = true;
-
-    async function sha256(message) {
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(message));
-      return toHex(new Uint8Array(digest));
-    }
-
-    // Recomputes every fingerprint from the start and marks where the chain fails.
-    async function verify() {
-      let previous = GENESIS;
-      let failed = false;
-      const result = [];
-      for (const record of records) {
-        const fingerprint = await sha256(previous + record.payload);
-        if (record.previous !== previous || fingerprint !== record.fingerprint) failed = true;
-        result.push(failed);
-        previous = fingerprint;
-      }
-      broken = result;
-    }
-
-    async function add(when, usedToken) {
-      const number = records.length + 1;
-      const last = records[records.length - 1];
-      const previous = last ? last.fingerprint : GENESIS;
-      const payload = `${number}|${usedToken || randomHex(8)}|${when.toISOString()}`;
-      const fingerprint = await sha256(previous + payload);
-      records.push({ payload, previous, fingerprint });
-      return fingerprint;
-    }
-
-    // "2026-11-22T19:42:57.123Z" becomes "2026-11-22 19:42:57Z" (the Z means UTC).
-    function stampCell(row, payload, edited) {
-      const iso = payload.split('|')[2];
-      const td = cell(row, '', edited ? 'is-edited' : '');
-      const year = document.createElement('span');
-      year.className = 'yr';
-      year.textContent = iso.slice(0, 5);
-      td.append(year, `${iso.slice(5, 10)} ${iso.slice(11, 19)}Z`);
-    }
-
-    function draw() {
-      tbody.replaceChildren();
-      const first = Math.max(0, records.length - SHOWN);
-      records.forEach((record, index) => {
-        // Record 1 always stays in view: it is the one that gets tampered with.
-        if (index !== 0 && index < first) return;
-        const row = tbody.insertRow();
-        if (broken[index]) row.classList.add('is-broken');
-        if (fresh && index === records.length - 1) row.classList.add('is-new');
-        cell(row, String(index + 1).padStart(2, '0'));
-        stampCell(row, record.payload, index === 0 && original !== null);
-        cell(row, `${record.fingerprint.slice(0, 12)}…`, 'print');
-        cell(row, broken[index] ? 'Fails' : 'Matches');
-      });
-      fresh = false;
-    }
-
-    wire(chainBlock, {
-      async scan() {
-        if (spent) {
-          note.textContent = `Refused. Token ${token.slice(0, 6)}… was already used for check-in ${records.length}. Wait for the next code.`;
-          return;
-        }
-        spent = true;
-        if (pass) { pass.classList.add('is-spent'); state.textContent = 'Used. Wait for the next code.'; }
-        const fingerprint = await add(new Date(), token);
-        await verify();
-        fresh = true;
-        note.textContent = `Check-in ${records.length} was recorded with token ${token.slice(0, 6)}… and chained to the one before it. Its fingerprint starts ${fingerprint.slice(0, 8)}. Scan again now and the same code is refused.`;
-      },
-      async tamper() {
-        if (original !== null) { note.textContent = 'Record 1 has already been edited. Repair it to try again.'; return; }
-        original = records[0].payload;
-        records[0].payload = original.replace(/\|[^|]*$/, '|2020-01-01T00:00:00.000Z');
-        await verify();
-        note.textContent = 'The time on record 1 was changed. Its fingerprint no longer matches, so it and every record after it fail the check.';
-      },
-      async repair() {
-        if (original === null) { note.textContent = 'Nothing to repair. The chain is intact.'; return; }
-        records[0].payload = original;
-        original = null;
-        await verify();
-        note.textContent = 'Record 1 was restored. Every fingerprint matches again.';
-      },
-    }, draw);
-
-    // Three sample check-ins, a few minutes apart, so the chain has something to show.
-    (async () => {
-      const now = Date.now();
-      for (const minutesAgo of [9, 6, 2]) await add(new Date(now - minutesAgo * 60000));
-      await verify();
-      draw();
-      chainBlock.hidden = false;
-      rotate();
-      // The code only rotates while the demo is on screen.
-      const run = (on) => {
-        window.clearInterval(rotating);
-        rotating = 0;
-        if (on) { rotate(); rotating = window.setInterval(rotate, ROTATE); }
-      };
-      if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => run(entry.isIntersecting)).observe(chainBlock);
-      else run(true);
-    })().catch(() => {});
-  }
-
-  // ---------- Intrusion detection: too many requests inside a window ----------
-
-  const idsBlock = demoOf('ids');
-  if (idsBlock) {
-    const list = idsBlock.querySelector('.traffic');
-    const note = idsBlock.querySelector('.demo-note');
-    const LIMIT = 10;       // requests allowed per client...
-    const WINDOW = 5000;    // ...inside this many milliseconds
-    const TICK = 250;
-    const SCALE = 16;       // requests at the right-hand end of a bar
-    // Addresses from the ranges reserved for documentation and examples.
-    const clients = ['198.51.100.12', '198.51.100.47', '203.0.113.7', '192.0.2.88', '198.51.100.203']
-      .map((ip) => ({ ip, hits: [], blocked: false, frozen: 0 }));
-    const attacker = clients[2];
-    const you = { ip: 'You', hits: [], blocked: false, frozen: 0 };
-    clients.push(you);
-    let attacking = false;
-
-    clients.forEach((client) => {
-      const item = document.createElement('li');
-      const ip = document.createElement('span');
-      ip.textContent = client.ip;
-      const track = document.createElement('span');
-      track.className = 'track';
-      const fill = document.createElement('span');
-      fill.className = 'fill';
-      track.append(fill);
-      const count = document.createElement('span');
-      count.className = 'count';
-      item.append(ip, track, count);
-      list.append(item);
-      if (client === you) item.classList.add('is-you');
-      client.item = item;
-      client.fill = fill;
-      client.count = count;
-    });
-
-    function draw() {
-      clients.forEach((client) => {
-        const requests = client.blocked ? client.frozen : client.hits.length;
-        client.fill.style.width = `${(Math.min(requests, SCALE) / SCALE) * 100}%`;
-        client.count.textContent = client.blocked ? 'Blocked' : String(requests);
-        client.item.classList.toggle('is-blocked', client.blocked);
-      });
-    }
-
-    // The detection rule itself: too many requests inside the window.
-    function check(client) {
-      if (client.blocked || client.hits.length <= LIMIT) return;
-      client.blocked = true;
-      client.frozen = client.hits.length;
-      if (client === attacker) attacking = false;
-      note.textContent = client === you
-        ? `Flagged and blocked you after ${client.frozen} requests in 5 seconds. The other clients were not affected.`
-        : `Flagged and blocked ${client.ip} after ${client.frozen} requests in 5 seconds. The other clients were not affected.`;
-    }
-
-    function tick() {
-      const at = performance.now();
-      for (const client of clients) {
-        while (client.hits.length && at - client.hits[0] > WINDOW) client.hits.shift();
-        if (client.blocked) continue;
-        let requests = client !== you && Math.random() < 0.2 ? 1 : 0;
-        if (attacking && client === attacker) requests = 1 + (Math.random() < 0.6 ? 1 : 0);
-        for (let i = 0; i < requests; i++) client.hits.push(at);
-        check(client);
-      }
-      draw();
-    }
-
-    wire(idsBlock, {
-      hit() {
-        if (you.blocked) { note.textContent = 'You are blocked. Reset the traffic to try again.'; return; }
-        const at = performance.now();
-        while (you.hits.length && at - you.hits[0] > WINDOW) you.hits.shift();
-        you.hits.push(at);
-        const count = you.hits.length;
-        note.textContent = `${count} of your requests in the last 5 seconds. The limit is ${LIMIT}.`;
-        check(you);
-      },
-      attack() {
-        if (attacker.blocked) { note.textContent = 'That client is already blocked. Reset the traffic to try again.'; return; }
-        attacking = true;
-        note.textContent = `Client ${attacker.ip} has started hammering the login page. Watch its bar.`;
-      },
-      reset() {
-        attacking = false;
-        for (const client of clients) { client.hits = []; client.blocked = false; client.frozen = 0; }
-        note.textContent = 'Traffic reset. Every client is back under the limit of 10 requests in 5 seconds.';
-      },
-    }, draw);
-
-    // The traffic only runs while the demo is on screen.
-    let timer = 0;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        window.clearInterval(timer);
-        if (entry.isIntersecting) timer = window.setInterval(tick, TICK);
-      }).observe(idsBlock);
-    } else {
-      timer = window.setInterval(tick, TICK);
-    }
-
-    draw();
-    idsBlock.hidden = false;
   }
 })();
