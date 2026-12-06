@@ -750,33 +750,32 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
 
 /* A page's words rise into place the first time it arrives; its documents are dealt onto it. */
 .js .page.is-waiting .page-text > *, .js .page.is-waiting .page-visual { opacity: 0; }
-.page.is-arriving .page-text > * { animation: rise 0.9s var(--ease-out) both; }
-.page.is-arriving .page-text > :nth-child(1) { animation-delay: 0.05s; }
-.page.is-arriving .page-text > :nth-child(2) { animation-delay: 0.13s; }
-.page.is-arriving .page-text > :nth-child(3) { animation-delay: 0.21s; }
-.page.is-arriving .page-text > :nth-child(4) { animation-delay: 0.29s; }
-.page.is-arriving .page-text > :nth-child(5) { animation-delay: 0.37s; }
-.page.is-arriving .page-text > :nth-child(n+6) { animation-delay: 0.45s; }
-.page.is-arriving .page-visual { animation: rise 1s var(--ease-out) 0.2s both; }
-@keyframes rise { from { opacity: 0; transform: translateY(1.6rem); } to { opacity: 1; transform: none; } }
-.page.is-arriving .sheet-front { animation: deal-front 1.2s var(--ease-out) 0.3s both; }
-.page.is-arriving .sheet-back { animation: deal-back 1.2s var(--ease-out) 0.18s both; }
-@keyframes deal-front { from { opacity: 0; transform: translate(-12%, 16%) rotate(-12deg); } }
-@keyframes deal-back { from { opacity: 0; transform: translate(16%, 12%) rotate(11deg); } }
-.page.is-arriving .sc-bar i { animation: draw 1.2s var(--ease-out) 0.45s both; }
+.page.is-arriving .page-text > * { animation: rise 0.6s var(--ease-out) both; }
+.page.is-arriving .page-text > :nth-child(2) { animation-delay: 0.05s; }
+.page.is-arriving .page-text > :nth-child(3) { animation-delay: 0.1s; }
+.page.is-arriving .page-text > :nth-child(4) { animation-delay: 0.15s; }
+.page.is-arriving .page-text > :nth-child(5) { animation-delay: 0.2s; }
+.page.is-arriving .page-text > :nth-child(n+6) { animation-delay: 0.25s; }
+.page.is-arriving .page-visual { animation: rise 0.65s var(--ease-out) 0.08s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.1rem); } to { opacity: 1; transform: none; } }
+.page.is-arriving .sheet-front { animation: deal-front 0.75s var(--ease-out) 0.14s both; }
+.page.is-arriving .sheet-back { animation: deal-back 0.75s var(--ease-out) 0.06s both; }
+@keyframes deal-front { from { opacity: 0; transform: translate(-8%, 10%) rotate(-9deg); } }
+@keyframes deal-back { from { opacity: 0; transform: translate(10%, 8%) rotate(8deg); } }
+.page.is-arriving .sc-bar i { animation: draw 0.8s var(--ease-out) 0.25s both; }
 @keyframes draw { from { transform: scaleX(0); } }
-.page.is-arriving .tally b { animation: rise 1s var(--ease-out) 0.15s both; }
-.page.is-arriving .tally li:nth-child(2) b { animation-delay: 0.3s; }
+.page.is-arriving .tally b { animation: rise 0.65s var(--ease-out) 0.08s both; }
+.page.is-arriving .tally li:nth-child(2) b { animation-delay: 0.18s; }
 .page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > li,
-.page.is-arriving .roll > div { animation: rise 0.8s var(--ease-out) both; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(1) { animation-delay: 0.2s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(2) { animation-delay: 0.27s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(3) { animation-delay: 0.34s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(4) { animation-delay: 0.41s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(5) { animation-delay: 0.48s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(6) { animation-delay: 0.55s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(7) { animation-delay: 0.62s; }
-.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(8) { animation-delay: 0.69s; }
+.page.is-arriving .roll > div { animation: rise 0.55s var(--ease-out) both; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(1) { animation-delay: 0.08s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(2) { animation-delay: 0.12s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(3) { animation-delay: 0.16s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(4) { animation-delay: 0.2s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(5) { animation-delay: 0.24s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(6) { animation-delay: 0.28s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(7) { animation-delay: 0.32s; }
+.page.is-arriving :is(.skills, .goals, .letters, .roll, .said) > :nth-child(8) { animation-delay: 0.36s; }
 .page.is-arriving .page-visual:has(.skills, .goals, .letters, .roll, .said, .tally) { animation: none; }
 
 /* ---------- The ending, as it was ---------- */

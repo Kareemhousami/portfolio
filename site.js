@@ -208,7 +208,7 @@
         entry.target.classList.add('is-arriving');
         seen.unobserve(entry.target);
       });
-    }, { threshold: 0.3 });
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' }); // start as the page comes in, so it is settled by the time it covers the window
     pages.forEach((page) => {
       if (page.getBoundingClientRect().top < window.innerHeight * 0.7) return; // already on screen
       page.classList.add('is-waiting');
