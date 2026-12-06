@@ -118,7 +118,20 @@
   let talls = pages.map(() => false);
   function measure() {
     pages.forEach((page) => page.classList.remove('is-tall'));
-    talls = pages.map((page) => stacked.matches && page.scrollHeight > window.innerHeight + 2);
+    // A page is too tall when what it holds does not fit between the bars.
+    talls = pages.map((page, i) => {
+      if (!stacked.matches) return false;
+      const style = getComputedStyle(page);
+      const room = window.innerHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      let top = Infinity, bottom = -Infinity;
+      for (const child of inners[i].querySelectorAll('*')) {
+        if (!child.offsetParent && child.tagName !== 'svg') continue;
+        const box = child.getBoundingClientRect();
+        top = Math.min(top, box.top);
+        bottom = Math.max(bottom, box.bottom);
+      }
+      return bottom - top > room + 2;
+    });
     pages.forEach((page, i) => page.classList.toggle('is-tall', talls[i]));
   }
 

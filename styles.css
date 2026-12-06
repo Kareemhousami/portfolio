@@ -679,9 +679,14 @@ a { color: inherit; }
 .pf-name { font-family: var(--display); font-size: 1.05rem; letter-spacing: -0.01em; }
 .pf-next { flex-direction: row; align-items: center; gap: 1em; padding: 0.75em 0.9em 0.75em 1.5em; border-radius: 3em; background: var(--ink); color: #FFFFFF; transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease); }
 .pf-next .pf-dir { opacity: 0.65; }
+.pf-prev .pf-dir { opacity: 0.6; }
 .pf-next svg { width: 2.2em; height: 2.2em; padding: 0.55em; border-radius: 50%; background: var(--sky); color: var(--ink); transition: transform 0.4s var(--ease); }
-@media (hover: hover) { .pf-next:hover svg { transform: translateX(0.25em); } .pf-prev:hover .pf-name { text-decoration: underline; text-underline-offset: 0.2em; } }
-.pf-next > span { display: flex; flex-direction: column; }
+@media (hover: hover) { .pf-next:hover svg { transform: translateX(0.25em); } .pf-prev:hover svg { transform: translateX(-0.25em); } }
+.pf-next > span, .pf-prev > span { display: flex; flex-direction: column; }
+/* Previous is the light half of the pair: its own surface, so nothing on the page shows through it. */
+.pf-prev { flex-direction: row; align-items: center; gap: 1em; padding: 0.75em 1.5em 0.75em 0.9em; border-radius: 3em; background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 1px rgb(11 11 15 / 0.08), 0 0.6rem 1.6rem -0.6rem rgb(11 11 15 / 0.25); transition: transform 0.4s var(--ease); }
+.pf-prev svg { width: 2.2em; height: 2.2em; padding: 0.55em; border-radius: 50%; background: var(--ink); color: #FFFFFF; transition: transform 0.4s var(--ease); }
+.pf-next { box-shadow: 0 0.6rem 1.6rem -0.6rem rgb(11 11 15 / 0.35); }
 html.on-dark .pagebar, html.on-dark .pagefoot { color: #FFFFFF; }
 html.on-dark .pb-index, html.on-dark .pf-next { background: #FFFFFF; color: var(--ink); }
 html.on-dark .pb-track a::after { background: #FFFFFF; color: var(--ink); }
@@ -822,8 +827,12 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
   .goals li, .letters li { grid-template-columns: 2.2em minmax(0, 1fr); }
   .goals .when { grid-column: 2; margin-top: 0.4em; }
   .pagefoot { padding-bottom: 0.9rem; padding-top: 1.6rem; background: linear-gradient(to top, rgb(var(--tone-rgb) / 0.97) 55%, rgb(var(--tone-rgb) / 0)); }
-  .pf-prev .pf-name { font-size: 0.95rem; }
+  .pf-prev .pf-name, .pf-next .pf-name { font-size: 0.92rem; }
   .pf-next { padding: 0.6em 0.7em 0.6em 1.2em; }
+  /* On a phone, Previous is the round button alone. */
+  .pagefoot .pf > .pf-dir, .pagefoot .pf-prev > .pf-name { display: none; }
+  .pf-prev { padding: 0.6em; }
+  .pf-next .pf-name { max-width: 11em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .page-title { font-size: clamp(2.1rem, 9vw, 2.6rem); }
   .actions .btn { flex: 1 1 auto; height: 3.75em; padding: 0 1.3em; }
 }
@@ -838,6 +847,9 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
   .desk-list li { padding: 0.9em 0 1em; }
   .desk-list h3 { font-size: 1.4rem; }
 }
+/* A shorter window (a laptop with its browser bars): everything a little smaller, so each page still fits between the bars. */
+@media (min-width: 993px) and (max-height: 780px) { html { font-size: clamp(13px, 0.98vw, 15.5px); } }
+@media (min-width: 993px) and (max-height: 680px) { html { font-size: clamp(12px, 0.9vw, 14.5px); } }
 
 /* ---------- With "reduce motion" on, nothing moves ---------- */
 
@@ -845,7 +857,7 @@ html:not(.bars-on) .pagebar > *, html:not(.bars-on) .pagefoot .pf { pointer-even
   .page.is-arriving *, .page.is-arriving .page-visual, .index-how-key { animation: none !important; }
   .page-in { transform: none !important; opacity: 1 !important; }
   html { scroll-behavior: auto !important; }
-  .sheet, .card, .shot, .pf-next, .pf-next svg { transition: none; }
+  .sheet, .card, .shot, .pf-next, .pf-next svg, .pf-prev, .pf-prev svg { transition: none; }
 }
 
 html { scroll-behavior: smooth; }
