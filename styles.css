@@ -653,6 +653,11 @@ a { color: inherit; }
 .elsewhere li { border-top: 1px solid var(--line-light); padding: 0.6em 0; }
 .elsewhere .line-link { font-family: var(--display); font-size: clamp(1.3rem, 1.8vw, 1.7rem); letter-spacing: -0.015em; }
 
+/* Pictures are not picked up by a selection or dragged away, and the big
+   moving name is not selected with the text around it. */
+img, svg, canvas, .stage, .topbar, .ix-thumb, .sheets, .pf, .pb-index { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.stage-photo img, .ix-thumb img, .sheet img { pointer-events: none; }
+
 /* ---------- The bars that join the pages ---------- */
 
 /* Top: back to the Index, a line with one mark per page, and the count. */
@@ -687,6 +692,12 @@ a { color: inherit; }
 .pf-prev { flex-direction: row; align-items: center; gap: 1em; padding: 0.75em 1.5em 0.75em 0.9em; border-radius: 3em; background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 1px rgb(11 11 15 / 0.08), 0 0.6rem 1.6rem -0.6rem rgb(11 11 15 / 0.25); transition: transform 0.4s var(--ease); }
 .pf-prev svg { width: 2.2em; height: 2.2em; padding: 0.55em; border-radius: 50%; background: var(--ink); color: #FFFFFF; transition: transform 0.4s var(--ease); }
 .pf-next { box-shadow: 0 0.6rem 1.6rem -0.6rem rgb(11 11 15 / 0.35); }
+/* Frosted glass: whatever scrolls behind the pills is blurred, so it never reads through their words. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pf-prev { background: rgb(255 255 255 / 0.76); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+  .pf-next, .pb-index { background: rgb(11 11 15 / 0.9); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+  @media (hover: hover) { .pb-index:hover { background: rgb(255 255 255 / 0.85); } }
+}
 html.on-dark .pagebar, html.on-dark .pagefoot { color: #FFFFFF; }
 html.on-dark .pb-index, html.on-dark .pf-next { background: #FFFFFF; color: var(--ink); }
 html.on-dark .pb-track a::after { background: #FFFFFF; color: var(--ink); }
